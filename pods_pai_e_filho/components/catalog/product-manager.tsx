@@ -13,6 +13,7 @@ import {
   type IceFilter,
 } from "@/lib/domain/flavors";
 import { formatBRL, moneyToInput, parseMoney } from "@/lib/format";
+import { useHideFatherProfit } from "@/lib/preferences/hide-father-profit";
 import type { CatalogSnapshot, Product, ProductVariant } from "@/lib/types";
 import type { ProductStatusFilter } from "@/lib/data/catalog";
 import { Button } from "@/components/ui/button";
@@ -670,6 +671,7 @@ function PriceRow({
   pending: boolean;
   onSave: (action: () => Promise<{ ok: boolean; message?: string }>, success: string) => void;
 }) {
+  const [hideFatherProfit] = useHideFatherProfit();
   const [sale, setSale] = useState(salePrice);
   const [father, setFather] = useState(transfer);
   const transferValue = parseMoney(father);
@@ -695,7 +697,9 @@ function PriceRow({
       <div className="self-center">
         <p className="font-medium">{typeName}</p>
         <p className="grid text-xs text-muted-foreground">
-          <span>Lucro do pai <span className="font-medium text-primary">{cost == null ? "custo pendente" : fatherProfit == null ? "—" : formatBRL(fatherProfit)}</span></span>
+          {hideFatherProfit === false ? (
+            <span>Lucro do pai <span className="font-medium text-primary">{cost == null ? "custo pendente" : fatherProfit == null ? "—" : formatBRL(fatherProfit)}</span></span>
+          ) : null}
           <span>Lucro do filho <span className="font-medium text-success">{profit}</span></span>
         </p>
       </div>

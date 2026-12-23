@@ -2,19 +2,23 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { CreditCard, PackageSearch, Plus, ShieldCheck, Tags, Users } from "lucide-react";
+import { CreditCard, EyeOff, PackageSearch, Plus, ShieldCheck, Tags, Users } from "lucide-react";
 import {
   saveCustomerTypeAction,
   setLowStockThresholdAction,
   setUserRoleAction,
 } from "@/lib/actions/catalog";
 import type { CustomerType, PaymentStatus, Profile } from "@/lib/types";
+import { useHideFatherProfit } from "@/lib/preferences/hide-father-profit";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Field, Select } from "@/components/ui/field";
 import { Notice } from "@/components/feedback/notice";
 import { Panel } from "@/components/ui/panel";
 import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
 
 function initials(name: string) {
   return name
@@ -44,6 +48,7 @@ export function SettingsPanel({
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const [hideFatherProfit, setHideFatherProfit] = useHideFatherProfit();
 
   function run(action: () => Promise<{ ok: boolean; message?: string }>, success: string) {
     setError(null);
@@ -79,6 +84,36 @@ export function SettingsPanel({
           O primeiro usuário cadastrado vira administrador.
         </p>
       </Panel>
+
+      {profile.can_write ? (
+        <Panel title="Visualização financeira" description="Preferência do administrador em Produtos, Nova venda e Lotes" icon={EyeOff}>
+          {hideFatherProfit === null ? <Skeleton className="h-20" /> : (
+            <label
+              className={cn(
+                "flex cursor-pointer items-start gap-3 rounded-lg border bg-surface p-3.5 transition-[border-color,box-shadow,background-color]",
+                hideFatherProfit
+                  ? "border-primary/60 bg-primary/10 shadow-glow-sm"
+                  : "border-input hover:border-primary/40",
+              )}
+            >
+              <Checkbox
+                className="mt-0.5"
+                checked={hideFatherProfit}
+                onCheckedChange={(checked) => setHideFatherProfit(checked === true)}
+              />
+              <span className="block min-w-0">
+                <span className="block text-sm font-medium">Ocultar lucro do pai</span>
+                <span className="mt-1 block text-sm leading-relaxed text-muted-foreground">
+                  O repasse ao pai e o lucro do filho continuam visíveis.
+                </span>
+              </span>
+            </label>
+          )}
+          <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+            Esta opção afeta apenas a exibição neste navegador e não altera valores, preços, repasses nem registros salvos.
+          </p>
+        </Panel>
+      ) : null}
 
       {profile.can_write ? (
         <Panel title="Estoque baixo" description="Limite usado nos alertas do dashboard" icon={PackageSearch}>

@@ -5,7 +5,7 @@ Controle de estoque, vendas, valores a receber, lucro e repasses da sociedade en
 ## Preparar
 
 1. Crie um projeto no [Supabase](https://database.new).
-2. No SQL Editor, execute os arquivos de `supabase/migrations/` **em ordem crescente pelo nome**: `20261001140000_001_pods_init.sql`, `20261001150000_002_product_safety.sql`, `20261001160000_003_variant_is_ice.sql`, `20261002100000_004_consultas_cost_snapshots.sql`, `20261002110000_005_consultas_hide_credit_filter.sql`, `20261002120000_006_whatsapp_promotion.sql`, `20261007120000_007_purchase_batches.sql`, `20261023120000_008_batch_corrections.sql`, `20261023130000_009_customer_deletion.sql`, `20261023140000_010_transfer_previews.sql` e `20261028120000_011_whatsapp_promotion_brand_model.sql`.
+2. No SQL Editor, execute os arquivos de `supabase/migrations/` **em ordem crescente pelo nome**: `20261001140000_001_pods_init.sql`, `20261001150000_002_product_safety.sql`, `20261001160000_003_variant_is_ice.sql`, `20261002100000_004_consultas_cost_snapshots.sql`, `20261002110000_005_consultas_hide_credit_filter.sql`, `20261002120000_006_whatsapp_promotion.sql`, `20261007120000_007_purchase_batches.sql`, `20261023120000_008_batch_corrections.sql`, `20261023130000_009_customer_deletion.sql`, `20261023140000_010_transfer_previews.sql`, `20261028120000_011_whatsapp_promotion_brand_model.sql` e `20261113120000_012_open_credit_summary.sql`.
 3. Copie `.env.example` para `.env.local` e preencha:
 
 ```env
@@ -125,6 +125,8 @@ Para verificar com dados locais simulados, sem credenciais ou acesso ao Supabase
 ```bash
 npm run check:sales-pagination
 ```
+
+Em instalações existentes, aplique `supabase/migrations/20261113120000_012_open_credit_summary.sql` após a migration 011 para habilitar os indicadores consolidados de **Fiados**.
 
 ## Regras que o banco garante
 

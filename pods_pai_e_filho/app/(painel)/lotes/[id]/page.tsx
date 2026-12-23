@@ -5,6 +5,7 @@ import { getBatchDetails, listBatchHistory, listBatchLinkedSales } from "@/lib/d
 import { formatBRL, formatDate, formatDateTime, shortId } from "@/lib/format";
 import type { BatchOverview } from "@/lib/types";
 import { Notice } from "@/components/feedback/notice";
+import { FatherProfitVisibility } from "@/components/finance/father-profit-visibility";
 import { PageHeading } from "@/components/shell/page-heading";
 import { Panel } from "@/components/ui/panel";
 import { Badge } from "@/components/ui/badge";
@@ -37,7 +38,6 @@ function FinancialMetrics({ batch, admin }: { batch: BatchOverview; admin: boole
     { label: "Já repassado", value: formatBRL(batch.transfer_paid) },
     { label: "A enviar agora", value: formatBRL(batch.transfer_due_now) },
     { label: "Repasse futuro", value: formatBRL(batch.transfer_future) },
-    { label: admin ? "Lucro do pai" : "Meu lucro", value: formatBRL(batch.father_profit) },
   ];
   if (admin) rows.splice(3, 0,
     { label: "Faturamento vendido", value: formatBRL(batch.revenue) },
@@ -46,7 +46,14 @@ function FinancialMetrics({ batch, admin }: { batch: BatchOverview; admin: boole
     { label: "Lucro do filho", value: formatBRL(batch.child_profit) },
     { label: "Lucro total", value: formatBRL(batch.total_profit) },
   );
-  return <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{rows.map((row) => <Metric key={row.label} {...row} />)}</div>;
+  return (
+    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {rows.map((row) => <Metric key={row.label} {...row} />)}
+      <FatherProfitVisibility hideable={admin}>
+        <Metric label={admin ? "Lucro do pai" : "Meu lucro"} value={formatBRL(batch.father_profit)} />
+      </FatherProfitVisibility>
+    </div>
+  );
 }
 
 export default async function LoteDetailPage({ params }: { params: Promise<{ id: string }> }) {

@@ -128,6 +128,7 @@ const actions = [];
 let currentParams = new URLSearchParams("extra=preservado");
 let pushedUrl;
 let refreshes = 0;
+let hideFatherProfit;
 const hooks = {
   useState(initial) {
     const index = hookIndex++;
@@ -153,12 +154,13 @@ const { ProductManager } = loadTs("components/catalog/product-manager.tsx", {
     usePathname: () => "/produtos",
     useSearchParams: () => currentParams,
   },
-  "lucide-react": {}, "@/lib/actions/catalog": {}, "@/lib/format": {},
+  "lucide-react": {}, "@/lib/actions/catalog": {}, "@/lib/format": loadTs("lib/format.ts"),
   "@/lib/domain/flavors": loadTs("lib/domain/flavors.ts"),
+  "@/lib/preferences/hide-father-profit": { useHideFatherProfit: () => [hideFatherProfit] },
   "@/components/ui/button": { Button }, "@/components/ui/input": { Input },
   "@/components/ui/field": {}, "@/components/feedback/notice": {},
   "@/components/ui/panel": {}, "@/components/ui/badge": {},
-  "@/components/sales/badges": {}, "@/components/catalog/flavor-ice-field": {}, "@/lib/utils": {},
+  "@/components/sales/badges": {}, "@/components/catalog/flavor-ice-field": {}, "@/lib/utils": { cn: () => "" },
 });
 async function render(status) {
   const catalog = (await loadCatalog({ productStatus: status })).data;
@@ -204,6 +206,32 @@ await Promise.all(actions);
 assert.equal(refreshes, 1);
 assert.deepEqual(cardIds(await render("active")), ["stocked"]);
 assert.equal(cards(await render("all")).find((card) => card.props.product.id === "zero").props.product.active, false);
+
+const stockedCard = cards(await render("active"))[0];
+state.length = 0;
+hookIndex = 0;
+const adminCard = stockedCard.type({
+  ...stockedCard.props,
+  canWrite: true,
+  isAdmin: true,
+  product: { ...stockedCard.props.product, cost_price: "100.00" },
+  types: [{ id: "normal", name: "Normal" }],
+  catalog: {
+    ...stockedCard.props.catalog,
+    prices: [{ product_id: "stocked", customer_type_id: "normal", sale_price: "150.00", father_transfer: "125.00", unit_profit: "25.00" }],
+  },
+});
+const priceRow = elements(adminCard).find((element) => element.type?.name === "PriceRow");
+assert.ok(priceRow);
+const priceHookStart = hookIndex;
+for (const preference of [null, true, false]) {
+  hideFatherProfit = preference;
+  hookIndex = priceHookStart;
+  const priceElements = elements(priceRow.type(priceRow.props));
+  assert.equal(priceElements.some((element) => element.props.children?.[0] === "Lucro do pai "), preference === false);
+  assert.ok(priceElements.some((element) => element.props.children?.[0] === "Lucro do filho "));
+  assert.equal(priceElements.find((element) => element.props["aria-label"] === "Repasse Normal").props.value, "125,00");
+}
 
 // Sale details preserve a safe origin URL and all existing editor/batch data.
 function Heading() {}
@@ -269,4 +297,5 @@ assert.equal(readonlyDetail.props.canWrite, false);
 assert.equal(elements(readonlyPage).some((element) => element.type === PanelMarker), false);
 
 console.log("Produtos OK: Ativos por padrão, status antes do limite, estoque zero, pesquisa/Ice, URL, inativação e histórico preservados.");
+console.log("Preços OK: preferência aplicada ao lucro do pai, com repasse e lucro do filho visíveis.");
 console.log("Retorno de venda OK: origens locais com filtros, fallback seguro, lote/editor e permissões preservados.");

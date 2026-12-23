@@ -4,6 +4,7 @@ import { getSessionState } from "@/lib/auth";
 import { listBatches } from "@/lib/data/batches";
 import { formatBRL, formatDate } from "@/lib/format";
 import { Notice } from "@/components/feedback/notice";
+import { FatherProfitVisibility } from "@/components/finance/father-profit-visibility";
 import { PageHeading } from "@/components/shell/page-heading";
 import { Panel } from "@/components/ui/panel";
 import { Badge } from "@/components/ui/badge";
@@ -58,7 +59,9 @@ export default async function LotesPage() {
                 <p><span className="block text-xs text-muted-foreground">Capital investido</span><strong>{formatBRL(batch.capital_invested)}</strong></p>
                 <p><span className="block text-xs text-muted-foreground">Capital em estoque</span><strong>{formatBRL(batch.capital_in_stock)}</strong></p>
                 <p><span className="block text-xs text-muted-foreground">Capital recuperado</span><strong>{formatBRL(batch.capital_recovered)}</strong></p>
-                <p><span className="block text-xs text-muted-foreground">{admin ? "Lucro do pai" : "Meu lucro"}</span><strong>{formatBRL(batch.father_profit)}</strong></p>
+                <FatherProfitVisibility hideable={admin}>
+                  <p><span className="block text-xs text-muted-foreground">{admin ? "Lucro do pai" : "Meu lucro"}</span><strong>{formatBRL(batch.father_profit)}</strong></p>
+                </FatherProfitVisibility>
               </div>
               <div className="flex flex-wrap gap-2 sm:col-span-2">
                 <Link href={"/lotes/" + batch.batch_id} className={buttonVariants({ variant: "outline", size: "sm" })}>Ver detalhes<ArrowUpRight /></Link>

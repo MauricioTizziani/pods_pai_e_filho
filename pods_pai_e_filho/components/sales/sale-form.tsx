@@ -7,6 +7,7 @@ import { createSaleAction } from "@/lib/actions/sales";
 import { previewSale, type SalePreview } from "@/lib/domain/finance";
 import { formatBRL, todayInBrazil } from "@/lib/format";
 import { getFlavorDisplayName } from "@/lib/domain/flavors";
+import { useHideFatherProfit } from "@/lib/preferences/hide-father-profit";
 import type { CatalogSnapshot } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -46,6 +47,7 @@ export function SaleForm({
   const [notes, setNotes] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const [hideFatherProfit] = useHideFatherProfit();
   const router = useRouter();
 
   const status = statuses.find((item) => item.id === statusId);
@@ -289,7 +291,14 @@ export function SaleForm({
       </div>
 
       <div className="grid gap-4 lg:sticky lg:top-6">
-        <Summary preview={preview} missingPrice={!price} missingCost={saleUnitCost == null} available={available} quantity={quantity} />
+        <Summary
+          preview={preview}
+          missingPrice={!price}
+          missingCost={saleUnitCost == null}
+          available={available}
+          quantity={quantity}
+          showFatherProfit={!canWrite || hideFatherProfit === false}
+        />
         {quantity > available ? (
           <Notice>Estoque insuficiente. Disponível: {available}.</Notice>
         ) : null}
@@ -314,12 +323,14 @@ function Summary({
   missingCost,
   available,
   quantity,
+  showFatherProfit,
 }: {
   preview: SalePreview | null;
   missingPrice: boolean;
   missingCost: boolean;
   available: number;
   quantity: number;
+  showFatherProfit: boolean;
 }) {
   if (missingPrice) {
     return <Notice tone="info">Não há preço configurado para este produto e tipo de cliente.</Notice>;
@@ -332,9 +343,12 @@ function Summary({
     ["Custo médio ponderado (FIFO)", formatBRL(preview.unitCost)],
     ["Preço unitário", formatBRL(preview.unitPrice)],
     ["Repasse unitário ao pai", formatBRL(preview.unitTransfer)],
-    ["Lucro unitário do pai", formatBRL(preview.unitFatherProfit), "text-primary"],
-    ["Lucro unitário", formatBRL(preview.unitProfit), "text-success"],
   ];
+  if (showFatherProfit) {
+    rows.push(["Lucro unitário do pai", formatBRL(preview.unitFatherProfit), "text-primary"]);
+  }
+  rows.push(["Lucro unitário", formatBRL(preview.unitProfit), "text-success"]);
+
   return (
     <Panel title="Resumo" icon={Calculator} glow bodyClassName="p-0">
       <div className="px-4 pt-4">
@@ -354,15 +368,17 @@ function Summary({
           <p className="eyebrow text-[10px]">Parte do pai</p>
           <p className="mt-1 break-words font-display text-lg font-bold tabular-nums text-primary">{formatBRL(preview.transfer)}</p>
         </div>
-        <div className="min-w-0 rounded-md border border-primary/30 bg-primary/10 px-3 py-2">
-          <p className="eyebrow text-[10px]">Lucro do pai</p>
-          <p className="mt-1 break-words font-display text-lg font-bold tabular-nums text-primary">{formatBRL(preview.fatherProfit)}</p>
-        </div>
+        {showFatherProfit ? (
+          <div className="min-w-0 rounded-md border border-primary/30 bg-primary/10 px-3 py-2">
+            <p className="eyebrow text-[10px]">Lucro do pai</p>
+            <p className="mt-1 break-words font-display text-lg font-bold tabular-nums text-primary">{formatBRL(preview.fatherProfit)}</p>
+          </div>
+        ) : null}
         <div className="min-w-0 rounded-md border border-success/30 bg-success/10 px-3 py-2">
           <p className="eyebrow text-[10px]">Lucro</p>
           <p className="mt-1 break-words font-display text-lg font-bold tabular-nums text-success">{formatBRL(preview.profit)}</p>
         </div>
-        <div className="min-w-0 rounded-md border border-border bg-surface px-3 py-2">
+        <div className={cn("min-w-0 rounded-md border border-border bg-surface px-3 py-2", !showFatherProfit && "sm:col-span-2")}>
           <p className="eyebrow text-[10px]">Lucro total da operação</p>
           <p className="mt-1 break-words font-display text-lg font-bold tabular-nums">{formatBRL(preview.totalProfit)}</p>
         </div>
